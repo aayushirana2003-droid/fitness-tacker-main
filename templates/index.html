@@ -1,0 +1,123 @@
+<a href="/logout"><button>Logout</button></a>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fitness Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Arial';
+            background: linear-gradient(to right, #667eea, #764ba2);
+            margin: 0;
+            color: white;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 15px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        input {
+            width: 45%;
+            padding: 10px;
+            margin: 5px;
+            border-radius: 10px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: none;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: red;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .total {
+            text-align: center;
+            font-size: 22px;
+            margin: 15px 0;
+        }
+
+        canvas {
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🏋️ Fitness Tracker</h1>
+
+<div class="total">
+    🔥 Total: {{ total }} calories
+</div>
+
+<form action="/add" method="post">
+    <input type="text" name="name" placeholder="Workout" required>
+    <input type="number" name="duration" placeholder="Minutes" required>
+    <br>
+    <button type="submit">Add Workout</button>
+</form>
+
+<canvas id="chart"></canvas>
+
+<h2>Your Workouts</h2>
+
+{% for workout in workouts %}
+<div class="card">
+    <h3>{{ workout.name }}</h3>
+    <p>⏱ {{ workout.duration }} mins</p>
+    <p>🔥 {{ workout.calories }} cal</p>
+    <p>📅 {{ workout.date }}</p>
+
+    <a href="/delete/{{ workout.id }}">
+        <button class="delete-btn">Delete</button>
+    </a>
+</div>
+{% endfor %}
+
+</div>
+
+<script>
+    const data = {
+        labels: {{ workouts | map(attribute='name') | list | safe }},
+        datasets: [{
+            label: 'Calories',
+            data: {{ workouts | map(attribute='calories') | list | safe }},
+            borderWidth: 2
+        }]
+    };
+
+    new Chart(document.getElementById('chart'), {
+        type: 'bar',
+        data: data
+    });
+</script>
+
+</body>
+</html>
